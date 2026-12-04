@@ -54,6 +54,9 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.ChatAvatarContainer
 import org.telegram.ui.Components.LayoutHelper
+import org.telegram.ui.Components.SectionsScrollView
+import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable
+import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -113,6 +116,10 @@ class DeshaGramAgentChatActivity : BaseFragment() {
 
     private lateinit var scroll: ScrollView
     private lateinit var messagesColumn: LinearLayout
+    private var glassScrollView: SectionsScrollView? = null
+
+    // The built-in header glass (LiquidGlassEffect / blur3) is applied by BaseFragment to this scroll view.
+    override fun getScrollViewForSimpleGlass(): SectionsScrollView? = glassScrollView
     private lateinit var input: EditText
     private lateinit var sendButton: ImageView
     private lateinit var attachButton: ImageView
@@ -180,16 +187,18 @@ class DeshaGramAgentChatActivity : BaseFragment() {
         column.orientation = LinearLayout.VERTICAL
         root.addView(column, FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
 
-        scroll = ScrollView(context)
+        messagesColumn = LinearLayout(context)
+        messagesColumn.orientation = LinearLayout.VERTICAL
+        messagesColumn.setPadding(dp(14), dp(10), dp(14), dp(12))
+        val glassScroll = SectionsScrollView(context, messagesColumn, getResourceProvider())
+        glassScrollView = glassScroll
+        scroll = glassScroll
         scroll.isFillViewport = true
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
         scroll.clipToPadding = false
         column.addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f))
 
-        messagesColumn = LinearLayout(context)
-        messagesColumn.orientation = LinearLayout.VERTICAL
-        messagesColumn.setPadding(dp(14), dp(10), dp(14), dp(12))
         scroll.addView(messagesColumn, LayoutHelper.createScroll(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP))
 
         buildComposer(context, column)
@@ -257,11 +266,23 @@ class DeshaGramAgentChatActivity : BaseFragment() {
             showModelsDialog()
         }
 
-        val composer = LinearLayout(context)
+        var composerGlass: BlurredBackgroundDrawable? = null
+        val composer = object : LinearLayout(context) {
+            override fun draw(canvas: android.graphics.Canvas) {
+                composerGlass?.let {
+                    it.setBounds(0, 0, width, height)
+                    it.draw(canvas)
+                }
+                super.draw(canvas)
+            }
+        }
+        composer.setWillNotDraw(false)
         composer.orientation = LinearLayout.VERTICAL
         composer.setPadding(dp(14), dp(10), dp(10), dp(8))
-        composer.background = DeshaGramPalette.rounded(DeshaGramPalette.surface, 24, 1, DeshaGramPalette.border)
-        composer.elevation = dp(5).toFloat()
+        // Built-in liquid glass for the composer (falls back to a flat color where glass is unavailable).
+        composerGlass = getBaseSimpleGlass().factory.create(
+            composer, BlurredBackgroundProviderImpl.bottomPanelChatActivity(getResourceProvider())
+        ).also { it.setRadius(dp(26).toFloat()) }
         composerWrap.addView(composer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
 
         attachChipWrap = LinearLayout(context)
