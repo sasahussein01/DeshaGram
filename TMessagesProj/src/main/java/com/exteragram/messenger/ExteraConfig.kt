@@ -248,7 +248,7 @@ var doNotMarkAsNew = ArrayList<String>()
 var newFeaturesShowedAt = HashMap<String, Long>()
 
 // Icon Packs
-var iconPack by EnumPref(IconPackType.DEFAULT)
+var iconPack by EnumPref(IconPackType.SOLAR)
 var editingIconPackId by NullableStringPref(null)
 
 // Appearance

@@ -347,6 +347,11 @@ public class LiteMode {
 
         int prevValue = value;
         value = preferences.getInt("lite_mode6", defaultValue);
+        // DeshaGram: turn Liquid Glass and chat blur on once (Android 13+). The user can still switch them off later.
+        if (Build.VERSION.SDK_INT >= 33 && !preferences.getBoolean("deshagram_glass_on_v1", false)) {
+            value |= FLAG_LIQUID_GLASS | FLAG_CHAT_BLUR;
+            preferences.edit().putInt("lite_mode6", value).putBoolean("deshagram_glass_on_v1", true).apply();
+        }
         if (loaded) {
             onFlagsUpdate(prevValue, value);
         }

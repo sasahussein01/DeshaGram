@@ -23,12 +23,21 @@ MP="$(find mono -name '*.pkg' -type f | head -1)"
 mkdir mono2 && "$Z" x -y -omono2 "$MP" >/dev/null
 MPL="$(find mono2 -name 'Payload*' -type f | head -1)"
 mkdir mono3 && (cd mono3 && "$Z" x -y "$W/$MPL" >/dev/null || "$Z" x -y "$MPL" >/dev/null)
+curl -sSL -o SF-Arabic.dmg $CDN/SF-Arabic.dmg
+mkdir ar && "$Z" x -y -oar SF-Arabic.dmg >/dev/null
+AP="$(find ar -name '*.pkg' -type f | head -1)"
+mkdir ar2 && "$Z" x -y -oar2 "$AP" >/dev/null
+APL="$(find ar2 -name 'Payload*' -type f | head -1)"
+mkdir ar3 && (cd ar3 && "$Z" x -y "$W/$APL" >/dev/null)
+[ -z "$(find ar3 -name 'SF-Arabic.ttf' | head -1)" ] && (cd ar3 && for f in $(find . -maxdepth 1 -type f); do "$Z" x -y "$f" >/dev/null 2>&1 || true; done)
+ARF="$(find ar3 -name 'SF-Arabic.ttf' | head -1)"
 A="$ROOT/TMessagesProj/src/main/assets/fonts"
 cp "$F/SF-Pro-Text-Regular.otf"       "$A/rregular.ttf"
 cp "$F/SF-Pro-Text-Medium.otf"        "$A/rmedium.ttf"
 cp "$F/SF-Pro-Text-RegularItalic.otf" "$A/ritalic.ttf"
 cp "$F/SF-Pro-Text-MediumItalic.otf"  "$A/rmediumitalic.ttf"
 cp "$F/SF-Pro-Text-Bold.otf"          "$A/rextrabold.ttf"
+cp "$ARF" "$A/sfarabic.ttf"
 M="$(find mono3 -name 'SFMono-Regular.otf' | head -1 || true)"
 [ -n "$M" ] && cp "$M" "$A/rmono.ttf" || echo "SF Mono not found, keeping stock mono"
 ls -l "$A" | head -20

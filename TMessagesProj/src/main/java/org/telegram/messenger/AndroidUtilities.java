@@ -275,11 +275,7 @@ public class AndroidUtilities {
 
     public static Typeface bold() {
         if (mediumTypeface == null) {
-            if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                mediumTypeface = FontUtils.getSystemTypeface(TYPEFACE_ROBOTO_MEDIUM);
-            } else {
-                mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
-            }
+            mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
         }
         return mediumTypeface;
     }
@@ -2527,11 +2523,7 @@ public class AndroidUtilities {
     public static Typeface getTypeface(String assetPath) {
         return typefaceCache.computeIfAbsent(assetPath, path -> {
             try {
-                if (!ExteraConfig.getUseSystemFonts()) {
-                    return FontUtils.getFontFromAssets(path);
-                }
-                var systemTypeface = FontUtils.getSystemTypeface(path);
-                return systemTypeface != null ? systemTypeface : FontUtils.getFontFromAssets(path);
+                return FontUtils.getFontFromAssets(path);
             } catch (Exception e) {
                 FileLog.e("Could not get typeface '" + path + "' because " + e.getMessage());
                 return null;

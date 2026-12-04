@@ -444,7 +444,40 @@ public class FontUtils {
         return systemEmojiTypeface;
     }
 
+    private static final String SF_ARABIC_ASSET = "fonts/sfarabic.ttf";
+
+    /** SF Pro (Latin) with SF Arabic as the fallback for Arabic text, API 29+. Null if SF Arabic is not bundled. */
+    private static Typeface buildSfWithArabic(String assetPath) {
+        if (Build.VERSION.SDK_INT < 29 || !assetPath.startsWith("fonts/r") || assetPath.contains("mono") || assetPath.contains("condensed")) {
+            return null;
+        }
+        try {
+            android.content.res.AssetManager am = ApplicationLoader.applicationContext.getAssets();
+            boolean italic = assetPath.contains("italic");
+            boolean medium = assetPath.contains("medium") || assetPath.contains("bold");
+            int weight = medium ? 700 : 400;
+            android.graphics.fonts.Font latin = new android.graphics.fonts.Font.Builder(am, assetPath)
+                    .setWeight(weight).setSlant(italic ? android.graphics.fonts.FontStyle.FONT_SLANT_ITALIC : android.graphics.fonts.FontStyle.FONT_SLANT_UPRIGHT).build();
+            android.graphics.fonts.Font arabic = new android.graphics.fonts.Font.Builder(am, SF_ARABIC_ASSET)
+                    .setFontVariationSettings("'wght' " + (medium ? 600 : 400)).setWeight(weight).build();
+            android.graphics.fonts.FontFamily latinFamily = new android.graphics.fonts.FontFamily.Builder(latin).build();
+            android.graphics.fonts.FontFamily arabicFamily = new android.graphics.fonts.FontFamily.Builder(arabic).build();
+            return new Typeface.CustomFallbackBuilder(latinFamily)
+                    .addCustomFallback(arabicFamily)
+                    .setSystemFallback("sans-serif")
+                    .setStyle(new android.graphics.fonts.FontStyle(weight, italic ? android.graphics.fonts.FontStyle.FONT_SLANT_ITALIC : android.graphics.fonts.FontStyle.FONT_SLANT_UPRIGHT))
+                    .build();
+        } catch (Throwable e) {
+            FileLog.e("SF Arabic fallback not available: " + e.getMessage());
+            return null;
+        }
+    }
+
     public static Typeface getFontFromAssets(String assetPath) {
+        Typeface sf = buildSfWithArabic(assetPath);
+        if (sf != null) {
+            return sf;
+        }
         Typeface t;
         if (Build.VERSION.SDK_INT >= 26) {
             Typeface.Builder builder = new Typeface.Builder(ApplicationLoader.applicationContext.getAssets(), assetPath);
