@@ -36,16 +36,25 @@ jobs:
           printf '\n84831b9409646a918e30573bab4c9c91346d8abd' > "$ANDROID_HOME/licenses/android-sdk-preview-license"
           sdkmanager --version || true
 
-      - name: Write API_KEYS
+      - name: Write API_KEYS and signing key
+        env:
+          TG_APP_ID: ${{ secrets.TG_APP_ID }}
+          TG_APP_HASH: ${{ secrets.TG_APP_HASH }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
         run: |
-          cat > API_KEYS <<'EOF'
-          APP_ID=17349
-          APP_HASH="344583e45741c457fe1862106095a5eb"
-          MAPS_V2_API=
-          SIGNING_KEY_STORE_PASSWORD=desha2026gram
-          SIGNING_KEY_ALIAS=deshagram
-          SIGNING_KEY_PASSWORD=desha2026gram
-          EOF
+          mkdir -p TMessagesProj/config
+          printf '%s' "$SIGNING_KEYSTORE_B64" | base64 -d > TMessagesProj/config/deshagram.jks
+          {
+            echo "APP_ID=$TG_APP_ID"
+            echo "APP_HASH=\"$TG_APP_HASH\""
+            echo "MAPS_V2_API="
+            echo "SIGNING_KEY_STORE_PASSWORD=$SIGNING_STORE_PASSWORD"
+            echo "SIGNING_KEY_ALIAS=$SIGNING_KEY_ALIAS"
+            echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD"
+          } > API_KEYS
 
       - uses: actions/cache@v4
         with:
