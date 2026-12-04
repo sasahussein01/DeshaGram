@@ -56,6 +56,9 @@ jobs:
             echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD"
           } > API_KEYS
 
+      - name: Fetch Apple SF fonts (not committed to git)
+        run: bash Tools/sf/fetch-sf-fonts.sh
+
       - uses: actions/cache@v4
         with:
           path: |
