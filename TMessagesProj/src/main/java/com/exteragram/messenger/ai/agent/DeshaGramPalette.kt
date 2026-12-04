@@ -29,95 +29,70 @@ object DeshaGramPalette {
         get() = Theme.getCurrentTheme()?.name?.contains("Glass", ignoreCase = true) == true
 
     val accent: Int
-        get() = if (isDark) 0xFF8EA2FF.toInt() else 0xFF3B57D6.toInt()
-
+        get() = if (isDark) 0xFF0A84FF.toInt() else 0xFF007AFF.toInt()
     val accentDeep: Int
-        get() = if (isDark) 0xFF6F86F5.toInt() else 0xFF2B41B8.toInt()
-
+        get() = if (isDark) 0xFF0066CC.toInt() else 0xFF0062CC.toInt()
     val violet: Int
-        get() = 0xFF7C8CFF.toInt()
-
+        get() = if (isDark) 0xFF5E5CE6.toInt() else 0xFF5856D6.toInt()
     val backgroundTop: Int
         get() = when {
-            isGlass && isDark -> 0xFF121119.toInt()
-            isGlass -> 0xFFF7F6FA.toInt()
-            isDark -> 0xFF0A0B10.toInt()
-            else -> 0xFFFFFFFF.toInt()
+            isGlass && isDark -> 0xFF000000.toInt()
+            isGlass -> 0xFFF2F2F7.toInt()
+            isDark -> 0xFF000000.toInt()
+            else -> 0xFFF2F2F7.toInt()
         }
-
     val backgroundBottom: Int
         get() = when {
-            isGlass && isDark -> 0xFF121119.toInt()
-            isGlass -> 0xFFF6F3FB.toInt()
-            isDark -> 0xFF0F1117.toInt()
-            else -> 0xFFF4F6FA.toInt()
+            isDark -> 0xFF000000.toInt()
+            else -> 0xFFF2F2F7.toInt()
         }
-
     val surface: Int
         get() = when {
-            isGlass && isDark -> 0xF21A1728.toInt()
-            isGlass -> 0xF5FFFFFF.toInt()
-            isDark -> 0xFF16181E.toInt()
+            isGlass && isDark -> 0xD91C1C1E.toInt()
+            isGlass -> 0xD9FFFFFF.toInt()
+            isDark -> 0xFF1C1C1E.toInt()
             else -> 0xFFFFFFFF.toInt()
         }
-
     val surfaceHigh: Int
         get() = when {
-            isGlass && isDark -> 0xF2232132.toInt()
-            isGlass -> 0xFAFFFFFF.toInt()
-            isDark -> 0xFF1E2129.toInt()
-            else -> 0xFFF1F3F8.toInt()
+            isGlass && isDark -> 0xE62C2C2E.toInt()
+            isGlass -> 0xE6FFFFFF.toInt()
+            isDark -> 0xFF2C2C2E.toInt()
+            else -> 0xFFFFFFFF.toInt()
         }
-
     val surfaceUser: Int
         get() = when {
-            isGlass && isDark -> 0xFF2B2740.toInt()
-            isGlass -> 0xFFE7EBFB.toInt()
-            isDark -> 0xFF23262F.toInt()
-            else -> 0xFFECF0F7.toInt()
+            isGlass && isDark -> 0xE63A3A3C.toInt()
+            isGlass -> 0xE6E9E9EE.toInt()
+            isDark -> 0xFF3A3A3C.toInt()
+            else -> 0xFFE9E9EB.toInt()
         }
-
     val border: Int
         get() = when {
-            isGlass && isDark -> 0x1FFFFFFF.toInt()
-            isGlass -> 0x1A1D1B24.toInt()
-            isDark -> 0xFF272B34.toInt()
-            else -> 0xFFE3E7EF.toInt()
+            isDark -> 0x4D545458.toInt()
+            else -> 0x293C3C43.toInt()
         }
-
     val textPrimary: Int
-        get() = if (isDark) 0xFFECEDF2.toInt() else 0xFF15171D.toInt()
-
+        get() = if (isDark) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
     val textSecondary: Int
-        get() = if (isDark) 0xFF9AA0AE.toInt() else 0xFF6B7280.toInt()
-
+        get() = if (isDark) 0xFF98989F.toInt() else 0xFF8A8A8E.toInt()
     val codeBackground: Int
         get() = when {
-            isGlass && isDark -> 0xF2151322.toInt()
-            isGlass -> 0xFFF3F2F8.toInt()
-            isDark -> 0xFF111318.toInt()
-            else -> 0xFFF3F5F9.toInt()
+            isDark -> 0xFF1C1C1E.toInt()
+            else -> 0xFFEFEFF4.toInt()
         }
-
     val codeText: Int
-        get() = if (isDark) 0xFFE3E6ED.toInt() else 0xFF1F2430.toInt()
-
+        get() = if (isDark) 0xFFF2F2F7.toInt() else 0xFF1C1C1E.toInt()
     val danger: Int
-        get() = if (isDark) 0xFFFF8A80.toInt() else 0xFFD14343.toInt()
-
+        get() = if (isDark) 0xFFFF453A.toInt() else 0xFFFF3B30.toInt()
     fun dp(value: Int): Int = AndroidUtilities.dp(value.toFloat())
 
     fun background(): GradientDrawable =
-        if (isGlass) {
-            val mid = if (isDark) 0xFF171526.toInt() else 0xFFEFF1FB.toInt()
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(backgroundTop, mid, backgroundBottom))
-        } else {
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(backgroundTop, backgroundBottom))
-        }
+        GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(backgroundTop, backgroundBottom))
 
     fun rounded(color: Int, radius: Int, stroke: Int = 0, strokeColor: Int = 0): GradientDrawable {
         return GradientDrawable().apply {
-            cornerRadius = dp(radius).toFloat()
+            cornerRadius = dp(radius).toFloat() * 1.25f
             setColor(color)
             if (stroke > 0) setStroke(dp(stroke), strokeColor)
         }
